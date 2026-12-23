@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECAP PROMO BERJALAN</title>
+<style>
+:root{--a:#5b2be0;--b:#0a8fd6;--bg:#f3f4fb;--card:#fff;--tx:#171a2e;--ln:#dfe1ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121426;--card:#1c1f36;--tx:#eceefa;--ln:#32365a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+header{padding:24px 16px 56px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
+h1{margin:0;font-size:28px}header p{margin:4px 0 0}
+main{max-width:1280px;margin:-36px auto 32px;padding:0 12px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,input{font:inherit;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--card);color:var(--tx)}
+button{cursor:pointer;font-weight:600}
+nav button[aria-selected=true]{color:#fff;border-color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
+.alat{display:flex;gap:8px;margin:14px 0}.alat input{flex:1;min-width:0}
+.alat{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+#segar{color:#fff;border:0;background:linear-gradient(120deg,var(--a),var(--b))}#segar:disabled{opacity:.6;cursor:wait}
+table{width:100%;border-collapse:separate;border-spacing:0 10px;table-layout:fixed}
+th{color:#fff;background:linear-gradient(120deg,var(--a),var(--b));background-attachment:fixed;padding:12px 14px;text-align:left}
+td{background:var(--card);padding:16px 14px;vertical-align:top;overflow-wrap:break-word;border-block:1px solid var(--ln)}
+td+td{border-left:1px dashed var(--ln)}td:first-child{border-left:6px solid var(--a);font-weight:700}
+.baris{margin:0 0 6px;line-height:1.55}.baris:last-child{margin:0}
+.poin{padding-left:14px;text-indent:-14px}.poin::before{content:"•";display:inline-block;width:14px;text-indent:0;color:var(--a);font-weight:700}
+.judul{font-weight:700}.merah{color:#e0263c;font-weight:700}
+.chip{display:inline-block;padding:2px 14px;border-radius:99px;background:#dcefd2;color:#1f4d17;font-weight:700}
+@media(max-width:900px){thead{display:none}table,tbody,tr,td{display:block}
+tr{background:var(--card);margin-bottom:14px;border-radius:14px;overflow:hidden;border-top:6px solid var(--a)}
+td,td+td,td:first-child{border:0;border-bottom:1px solid var(--ln);padding:12px 14px}
+td::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;opacity:.65;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header><h1>RECAP PROMO BERJALAN</h1><p id="status">Memuat data…</p></header>
+<main>
+<nav id="nav"></nav>
+<div class="alat"><input id="cari" type="search" placeholder="Cari promo, item, atau bank"><button id="segar">⟳ Sync &amp; Refresh</button></div>
+<div id="isi"></div>
+</main>
+<script>
+// TEMPEL URL Web App Apps Script (berakhiran /exec) di bawah ini
+const API_URL = 'TEMPEL_URL_APPS_SCRIPT_DI_SINI';
+
+const TAB = [
+  ['tryon','Promo Project Try On','#5b2be0','#0a8fd6'],
+  ['bank','Promo Bank','#0b6e8f','#12a574'],
+  ['pwp','Promo PWP Aksesoris','#c2367a','#e8743b'],
+  ['vas','Promo VAS & Trade In','#8a2fb8','#d6356a']
+];
+const $ = id => document.getElementById(id);
+let data, aktif = 'tryon', kode = '';
+try { kode = localStorage.getItem('kode') || ''; } catch (e) {}
+
+function el(tag, teks, induk) {
+  const n = document.createElement(tag);
+  n.textContent = teks;
+  induk.appendChild(n);
+  return n;
+}
+
+function isiSel(td, v, i, judul) {
+  const nama = judul.toUpperCase();
+  if (nama.includes('PWP') && v.trim()) { el('span', v.trim(), td).className = 'chip'; return; }
+  let baris = v.split('\n');
+  if (nama === 'ITEM') baris = v.split(/[,\n]/);
+  baris.map(b => b.trim()).filter(Boolean).forEach((b, n) => {
+    const poin = /^[-•*]\s*/.test(b);
+    const p = el('p', b.replace(/^[-•*]\s*/, ''), td);
+    p.className = 'baris';
+    if (poin || nama === 'ITEM') p.classList.add('poin');
+    else if (nama === 'JENIS') p.classList.add('judul');
+    if ((i === 0 && n) || /belum aktif|MOP /i.test(b)) p.classList.add('merah');
+  });
+}
+
+function tampil() {
+  const t = TAB.find(x => x[0] === aktif);
+  document.documentElement.style.setProperty('--a', t[2]);
+  document.documentElement.style.setProperty('--b', t[3]);
+  $('nav').replaceChildren();
+  TAB.forEach(x => {
+    const b = el('button', x[1], $('nav'));
+    b.setAttribute('aria-selected', x[0] === aktif);
+    b.onclick = () => { aktif = x[0]; tampil(); };
+  });
+  const box = $('isi'); box.replaceChildren();
+  if (!data) return;
+  const d = data[aktif];
+  if (d.error) return el('p', d.error, box);
+  const q = $('cari').value.toLowerCase();
+  const rows = d.rows.filter(r => r.join(' ').toLowerCase().includes(q));
+  if (!rows.length) return el('p', q ? 'Tidak ada promo yang cocok.' : 'Belum ada promo di tab ini.', box);
+  const tabel = el('table', '', box);
+  const grup = el('colgroup', '', tabel);
+  if (d.header.length === 6) [16, 11, 15, 20, 26, 12].forEach(w => el('col', '', grup).style.width = w + '%');
+  const kepala = el('tr', '', el('thead', '', tabel));
+  d.header.forEach(h => el('th', h, kepala));
+  const badan = el('tbody', '', tabel);
+  rows.forEach(r => {
+    const tr = el('tr', '', badan);
+    r.forEach((v, i) => {
+      const td = el('td', '', tr);
+      td.dataset.l = d.header[i];
+      isiSel(td, v, i, d.header[i]);
+    });
+  });
+}
+
+async function muat() {
+  if (!API_URL.startsWith('https://')) { $('status').textContent = 'URL Apps Script belum diisi di index.html'; return; }
+  try {
+    const res = await fetch(API_URL + '?t=' + Date.now() + '&kode=' + encodeURIComponent(kode), {cache: 'no-store'});
+    const j = await res.json();
+    if (j.error === 'KODE') {
+      data = null; tampil();
+      $('status').textContent = 'Kode akses diperlukan. Tekan Sync & Refresh untuk mengisi.';
+      return false;
+    }
+    data = j.data; tampil();
+    try { localStorage.setItem('kode', kode); } catch (e) {}
+    $('status').textContent = 'Terakhir diperbarui ' + new Date().toLocaleString('id-ID');
+  } catch (e) {
+    $('status').textContent = 'Gagal memuat. Cek internet dan pengaturan deploy, lalu tekan Sync & Refresh.';
+  }
+}
+
+$('cari').oninput = tampil;
+$('segar').onclick = async () => {
+  const b = $('segar');
+  b.disabled = true; b.textContent = 'Menyinkronkan…';
+  const ok = await muat();
+  b.disabled = false; b.textContent = '⟳ Sync & Refresh';
+  if (ok === false) {
+    const k = prompt('Masukkan kode akses');
+    if (k) { kode = k.trim(); b.click(); }
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+tampil();
+muat().then(ok => { if (ok === false) $('segar').click(); });
+setInterval(muat, 60000);
+</script>
+</body>
+</html>
