@@ -1,120 +1,56 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekap Promo Toko</title>
-<style>
-:root{--a:#5b2be0;--b:#0a8fd6;--bg:#f3f4fb;--card:#fff;--tx:#171a2e;--ln:#dfe1ee;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#121426;--card:#1c1f36;--tx:#eceefa;--ln:#32365a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
-header{padding:24px 16px 56px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
-h1{margin:0;font-size:28px}header p{margin:4px 0 0}
-main{max-width:1280px;margin:-36px auto 32px;padding:0 12px}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button,input{font:inherit;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--card);color:var(--tx)}
-button{cursor:pointer;font-weight:600}
-nav button[aria-selected=true]{color:#fff;border-color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
-.alat{display:flex;gap:8px;margin:14px 0}.alat input{flex:1;min-width:0}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-th{color:#fff;background:linear-gradient(120deg,var(--a),var(--b));background-attachment:fixed;padding:12px;text-align:left}
-td{border:1px solid var(--ln);padding:12px;vertical-align:top;white-space:pre-line;overflow-wrap:anywhere}
-td:first-child{font-weight:700}.merah{color:#e0263c;font-weight:700}
-@media(max-width:760px){thead{display:none}table,tbody,tr,td{display:block}table{background:none}
-tr{background:var(--card);margin-bottom:14px;border-radius:14px;overflow:hidden;border-top:6px solid var(--a)}
-td{border:0;border-bottom:1px solid var(--ln)}td::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;opacity:.65}}
-</style>
-</head>
-<body>
-<header><h1>Rekap Promo Toko</h1><p id="status">Memuat data…</p></header>
-<main>
-<nav id="nav"></nav>
-<div class="alat"><input id="cari" type="search" placeholder="Cari promo, item, atau bank"><button id="segar">Perbarui</button></div>
-<div id="isi"></div>
-</main>
-<script>
-// TEMPEL URL Web App Apps Script (berakhiran /exec) di bawah ini
-const API_URL = 'TEMPEL_URL_APPS_SCRIPT_DI_SINI';
+const KODE_AKSES = '2026';
 
-const TAB = [
-  ['tryon','Promo Project Try On','#5b2be0','#0a8fd6'],
-  ['bank','Promo Bank','#0b6e8f','#12a574'],
-  ['pwp','Promo PWP Aksesoris','#c2367a','#e8743b'],
-  ['vas','Promo VAS & Trade In','#8a2fb8','#d6356a']
-];
-const $ = id => document.getElementById(id);
-let data, aktif = 'tryon', kode = '';
-try { kode = localStorage.getItem('kode') || ''; } catch (e) {}
-
-function el(tag, teks, induk) {
-  const n = document.createElement(tag);
-  n.textContent = teks;
-  induk.appendChild(n);
-  return n;
-}
-
-function tampil() {
-  const t = TAB.find(x => x[0] === aktif);
-  document.documentElement.style.setProperty('--a', t[2]);
-  document.documentElement.style.setProperty('--b', t[3]);
-  $('nav').replaceChildren();
-  TAB.forEach(x => {
-    const b = el('button', x[1], $('nav'));
-    b.setAttribute('aria-selected', x[0] === aktif);
-    b.onclick = () => { aktif = x[0]; tampil(); };
-  });
-  const box = $('isi'); box.replaceChildren();
-  if (!data) return;
-  const d = data[aktif];
-  if (d.error) return el('p', d.error, box);
-  const q = $('cari').value.toLowerCase();
-  const rows = d.rows.filter(r => r.join(' ').toLowerCase().includes(q));
-  if (!rows.length) return el('p', q ? 'Tidak ada promo yang cocok.' : 'Belum ada promo di tab ini.', box);
-  const tabel = el('table', '', box);
-  const kepala = el('tr', '', el('thead', '', tabel));
-  d.header.forEach(h => el('th', h, kepala));
-  const badan = el('tbody', '', tabel);
-  rows.forEach(r => {
-    const tr = el('tr', '', badan);
-    r.forEach((v, i) => {
-      const td = el('td', '', tr);
-      td.dataset.l = d.header[i];
-      v.split('\n').forEach((baris, n) => {
-        const s = el('span', (n ? '\n' : '') + baris, td);
-        if ((i === 0 && n) || /belum aktif|MOP /i.test(baris)) s.className = 'merah';
-      });
-    });
-  });
-}
-
-async function muat() {
-  if (!API_URL.startsWith('https://')) { $('status').textContent = 'URL Apps Script belum diisi di index.html'; return; }
-  try {
-    const res = await fetch(API_URL + '?kode=' + encodeURIComponent(kode), {cache: 'no-store'});
-    const j = await res.json();
-    if (j.error === 'KODE') {
-      data = null; tampil();
-      $('status').textContent = 'Kode akses diperlukan. Tekan Perbarui untuk mengisi.';
-      return false;
-    }
-    data = j.data; tampil();
-    try { localStorage.setItem('kode', kode); } catch (e) {}
-    $('status').textContent = 'Terakhir diperbarui ' + new Date().toLocaleString('id-ID');
-  } catch (e) {
-    $('status').textContent = 'Gagal memuat. Cek internet dan pengaturan deploy, lalu tekan Perbarui.';
-  }
-}
-
-$('cari').oninput = tampil;
-$('segar').onclick = async () => {
-  if (await muat() === false) {
-    const k = prompt('Masukkan kode akses');
-    if (k) { kode = k.trim(); muat(); }
-  }
+const TABS = {
+  tryon: 'Project Try On',
+  bank: 'Promo BANK',
+  pwp: 'Promo PWP Aksesoris',
+  vas: 'VAS & TRADE IN'
 };
-tampil();
-muat().then(ok => { if (ok === false) $('segar').click(); });
-setInterval(muat, 60000);
-</script>
-</body>
-</html>
+const HEADER = ['PROMO','PWP/BUNDLING','ITEM','JENIS','T&C','PERIODE'];
+
+function doGet(e) {
+  if (KODE_AKSES && (e.parameter.kode || '') !== KODE_AKSES) return json({error: 'KODE'});
+  const data = {};
+  for (const key in TABS) {
+    const sh = cariTab(TABS[key]);
+    if (!sh) { data[key] = {error: 'Tab "' + TABS[key] + '" tidak ditemukan'}; continue; }
+    const v = sh.getDataRange().getDisplayValues();
+    data[key] = {header: v[0], rows: v.slice(1).filter(r => r.join('').trim())};
+  }
+  return json({data: data});
+}
+
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function cariTab(nama) {
+  return SpreadsheetApp.getActive().getSheets()
+    .find(s => s.getName().trim().toLowerCase() === nama.toLowerCase());
+}
+
+// Jalankan SEKALI. Hanya mengisi tab yang masih kosong, data lama tidak ditimpa.
+function isiAwal() {
+  const tc = '- Tidak bisa digabung dengan promo lain\n- Hanya toko yang ikut project Aksara\n- Input MOP BTS (aksara500k / aksara100k)\n- Harus memasukkan member MAP\n- Jangan lupa rekap di link grup "project Aksara"';
+  const c = (p, i) => ['CONTOH - ' + p, 'X', i, 'Isi jenis promo di sini', 'Isi syarat & ketentuan di sini', 'Isi periode'];
+  const isi = {
+    tryon: [
+      ['PROJECT AKSARA\nTRY ON IPAD','X','IPAD AIR M4, IPAD MINI 7, IPAD A16','DIRECT DISCOUNT\n- VOUCHER 500K FOR ACCY\n- VOUCHER 100K FOR IPAD',tc,'01 AGS - FURTHER'],
+      ['PROJECT SAMUDRA\nTRY ON AIRPODS','X','AIRPODS','- POTONGAN 100K AIRPODS 4\n- POTONGAN 250K AIRPODS 4 ANC & AIRPODS PRO','- Cust melakukan AirPods Try On khusus toko project\n- Input voucher menggunakan MOP BTS','JULI 2026 - FURTHER'],
+      ['PROJECT CAKRAWALA\nTRY ON MACBOOK','X','MACBOOK AIR & MACBOOK NEO','DIRECT DISCOUNT\n- VOUCHER 500K FOR ACCY\n- VOUCHER 100K FOR MACBOOK',tc,'01 AGS - FURTHER'],
+      ['PROJECT NIRWANA\nTRY ON APPLE WATCH','X','APPLE WATCH','PROMO BELUM AKTIF','PROMO BELUM AKTIF','01 AGS - FURTHER']
+    ],
+    bank: [c('NAMA BANK', 'Produk yang berlaku')],
+    pwp: [c('PWP AKSESORIS', 'Nama aksesoris')],
+    vas: [c('VAS', 'Nama layanan VAS'), c('TRADE IN', 'Perangkat trade in')]
+  };
+  const ss = SpreadsheetApp.getActive();
+  for (const key in TABS) {
+    const sh = cariTab(TABS[key]) || ss.insertSheet(TABS[key]);
+    if (sh.getLastRow() > 0) continue;
+    const v = [HEADER].concat(isi[key]);
+    sh.getRange(1, 1, v.length, 6).setValues(v).setWrap(true).setVerticalAlignment('middle');
+    sh.getRange(1, 1, 1, 6).setFontWeight('bold').setBackground('#cfe2f3');
+    sh.setColumnWidths(1, 6, 180).setColumnWidth(5, 340).setFrozenRows(1);
+  }
+}
