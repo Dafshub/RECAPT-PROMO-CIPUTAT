@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECAP PROMO BERJALAN</title>
+<style>
+:root{--a:#5b2be0;--b:#0a8fd6;--bg:#f3f4fb;--card:#fff;--tx:#171a2e;--ln:#dfe1ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121426;--card:#1c1f36;--tx:#eceefa;--ln:#32365a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+header{padding:24px 16px 56px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
+h1{margin:0;font-size:28px}header p{margin:4px 0 0}
+main{max-width:1280px;margin:-36px auto 32px;padding:0 12px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,input{font:inherit;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--card);color:var(--tx)}
+button{cursor:pointer;font-weight:600}
+nav button[aria-selected=true]{color:#fff;border-color:#fff;background:linear-gradient(120deg,var(--a),var(--b))}
+.alat{display:flex;gap:8px;margin:14px 0}.alat input{flex:1;min-width:0}
+#segar{color:#fff;border:0;background:linear-gradient(120deg,var(--a),var(--b))}#segar:disabled{opacity:.6;cursor:wait}
+table{width:100%;border-collapse:separate;border-spacing:0 10px;table-layout:fixed}
+th{color:#fff;background:linear-gradient(120deg,var(--a),var(--b));background-attachment:fixed;padding:12px 14px;text-align:left}
+td{background:var(--card);padding:16px 14px;vertical-align:top;overflow-wrap:break-word;border-block:1px solid var(--ln)}
+td+td{border-left:1px dashed var(--ln)}td:first-child{border-left:6px solid var(--a);font-weight:700}
+.baris{margin:0 0 6px;line-height:1.55}.baris:last-child{margin:0}
+.poin{padding-left:14px;text-indent:-14px}.poin::before{content:"•";display:inline-block;width:14px;text-indent:0;color:var(--a);font-weight:700}
+.judul{font-weight:700}.merah{color:#e0263c;font-weight:700}
+.chip{display:inline-block;padding:2px 14px;border-radius:99px;background:#dcefd2;color:#1f4d17;font-weight:700}
+td.penanda,td.penanda:first-child{display:table-cell;text-align:center;font-size:18px;font-weight:800;color:#fff;border:0;border-radius:12px;padding:12px;background:linear-gradient(120deg,var(--a),var(--b))}
+summary{cursor:pointer;font-weight:700;color:var(--a);padding:6px 0}
+@media(prefers-color-scheme:dark){summary,.poin::before{color:#9db8ff}}
+@media(min-width:1101px){summary{display:none}}
+@media(max-width:1100px){
+header{padding:18px 14px 50px}h1{font-size:22px}
+nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:13px;padding:10px 6px}
+.alat input{font-size:16px}#segar{font-size:13px;padding:10px}
+thead,colgroup{display:none}table,td{display:block}table{border-spacing:0}
+tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;align-items:start}
+tr{display:block;background:var(--card);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+tr.sek{grid-column:1/-1;border:0;margin-top:10px}td.penanda,td.penanda:first-child{display:block;font-size:16px}
+td,td+td,td:first-child{border:0;padding:10px 16px}td+td{border-top:1px solid var(--ln)}
+td:first-child{font-size:17px;border-top:6px solid var(--a)}
+td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;opacity:.6;margin-bottom:4px}
+td:first-child::before,td.penanda::before,td.tc::before,td:empty{display:none}}
+#atas{position:sticky;top:0;z-index:5;background:var(--bg)}
+.kontrol{max-width:1280px;margin:-36px auto 0;padding:0 12px}.alat{margin:0;padding:12px 0 6px}
+main{margin:0 auto 32px}
+@media(min-width:1101px){th{position:sticky;top:var(--atas,0px);z-index:3}}
+@media(max-width:1100px){header{padding:10px 14px 42px}h1{font-size:19px}header p{font-size:12px;margin:0}
+.kontrol{margin-top:-34px}nav button{padding:7px 4px}.alat{padding:8px 0}.alat input,#segar{padding:8px 10px}}
+@media(max-height:500px){#atas{position:static}th{top:0}}
+.status{display:table;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}
+.aktif{background:#157a3c}.awas{background:#b45309}.mati{background:#b42335}.abu{background:#5f6478}
+tr.usang td{opacity:.55}
+</style>
+</head>
+<body>
+<div id="atas">
+<header><h1>RECAP PROMO BERJALAN</h1><p id="status">Memuat data…</p></header>
+<div class="kontrol">
+<nav id="nav"></nav>
+<div class="alat"><input id="cari" type="search" placeholder="Cari promo, item, atau bank"><button id="segar">⟳ Sync &amp; Refresh</button></div>
+</div>
+</div>
+<main>
+<div id="isi"></div>
+</main>
+<script>
+// TEMPEL URL Web App Apps Script (berakhiran /exec) di bawah ini
+const API_URL = 'TEMPEL_URL_APPS_SCRIPT_DI_SINI';
+
+const TAB = [
+  ['tryon','Promo Project Try On','#5b2be0','#0a8fd6'],
+  ['bank','Promo Bank','#0b6e8f','#12a574'],
+  ['pwp','Promo PWP Aksesoris','#c2367a','#e8743b'],
+  ['vas','Promo VAS & Trade In','#8a2fb8','#d6356a']
+];
+const $ = id => document.getElementById(id);
+let data, aktif = 'tryon', kode = '';
+try { kode = localStorage.getItem('kode') || ''; } catch (e) {}
+
+function el(tag, teks, induk) {
+  const n = document.createElement(tag);
+  n.textContent = teks;
+  induk.appendChild(n);
+  return n;
+}
+
+const lebar = matchMedia('(min-width:1101px)');
+lebar.onchange = () => tampil();
+
+// Baris penanda = baris yang hanya satu selnya terisi (boleh di-merge di Sheets)
+function susun(d) {
+  const semua = [d.header, ...d.rows];
+  let h = semua.findIndex(r => r.some(c => /^(t&c|periode)$/i.test(c.trim())));
+  if (h < 0) h = 0;
+  const header = semua[h], grup = [{judul: '', rows: []}];
+  semua.forEach((r, n) => {
+    if (n === h || r.join('|') === header.join('|')) return;
+    const isi = r.filter(c => c.trim());
+    if (isi.length === 1) grup.push({judul: isi[0], rows: []});
+    else grup[grup.length - 1].rows.push(r);
+  });
+  return {header, grup};
+}
+
+function isiSel(td, v, i, judul) {
+  const nama = judul.trim().toUpperCase();
+  if (nama === 'T&C' && v.trim()) {
+    td.className = 'tc';
+    const det = el('details', '', td);
+    el('summary', 'Syarat & Ketentuan', det);
+    det.open = lebar.matches;
+    td = det;
+  }
+  if (nama.includes('PWP') && v.trim()) { el('span', v.trim(), td).className = 'chip'; return; }
+  let baris = v.split('\n');
+  if (nama === 'ITEM') baris = v.split(/[,\n]/);
+  baris.map(b => b.trim()).filter(Boolean).forEach((b, n) => {
+    const poin = /^[-•*]\s*/.test(b);
+    const p = el('p', b.replace(/^[-•*]\s*/, ''), td);
+    p.className = 'baris';
+    if (poin || nama === 'ITEM') p.classList.add('poin');
+    else if (nama === 'JENIS') p.classList.add('judul');
+    if ((i === 0 && n) || /belum aktif|MOP /i.test(b)) p.classList.add('merah');
+  });
+}
+
+// STATUS: dibaca dari teks kolom PERIODE
+const BULAN = ['jan','feb|peb','mar','apr','mei|may','jun','jul','agu|ags|agt|aug','sep','okt|oct','nov|nop','des|dec'];
+function bacaTanggal(s) {
+  let m = s.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/);
+  if (m) return {d: +m[1], b: m[2] - 1, y: m[3] ? (+m[3] % 100) + 2000 : 0};
+  m = s.match(/^(\d{1,2})?\s*([a-z]+)?\s*(\d{4}|\d{2})?$/);
+  if (!m || (!m[1] && !m[2])) return null;
+  const b = m[2] ? BULAN.findIndex(x => new RegExp('^(' + x + ')').test(m[2])) : null;
+  if (b === -1) return null;
+  return {d: m[1] ? +m[1] : 0, b, y: m[3] ? (+m[3] % 100) + 2000 : 0};
+}
+
+function cekStatus(periode, baris, kini = new Date()) {
+  if (/belum aktif/i.test(baris)) return ['Belum aktif', 'abu'];
+  const ragu = ['Cek periode', 'abu'];
+  const hari = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate());
+  const p = periode.toLowerCase().trim().split(/\s*(?:-|–|—|s\/d|s\.d\.?|sampai|hingga)\s*/);
+  if (p.length > 2) return ragu;
+  const terus = p.length === 2 && /further|seterusnya|selanjutnya|pemberitahuan/.test(p[1]);
+  let a = bacaTanggal(p[0]), z = terus ? null : bacaTanggal(p[p.length - 1]);
+  if ((!terus && !z) || (p[0] && !a) || (terus && !a)) return ragu;
+  if (z && z.b === null) return ragu;
+  if (a && a.b === null) { if (!z) return ragu; a.b = z.b; }
+  const th = (z && z.y) || (a && a.y) || hari.getFullYear();
+  let mulai = a && new Date(a.y || th, a.b, a.d || 1);
+  let akhir = z && new Date(z.y || th, z.b + (z.d ? 0 : 1), z.d);
+  if (mulai && akhir && mulai > akhir) {
+    if (!a.y) mulai.setFullYear(mulai.getFullYear() - 1);
+    else akhir.setFullYear(akhir.getFullYear() + 1);
+  }
+  // tanpa tahun dan masih jauh di depan: anggap periode tahun lalu
+  if (!(a && a.y) && !(z && z.y) && mulai && mulai - hari > 180 * 864e5) {
+    mulai.setFullYear(mulai.getFullYear() - 1);
+    if (akhir) akhir.setFullYear(akhir.getFullYear() - 1);
+  }
+  if (akhir && akhir < hari) return ['Berakhir', 'mati'];
+  if (mulai && mulai > hari) return ['Belum mulai', 'abu'];
+  if (akhir) {
+    const sisa = Math.round((akhir - hari) / 864e5);
+    if (sisa <= 7) return [sisa ? 'Berakhir ' + sisa + ' hari lagi' : 'Berakhir hari ini', 'awas'];
+  }
+  return ['Aktif', 'aktif'];
+}
+
+function tampil() {
+  const t = TAB.find(x => x[0] === aktif);
+  document.documentElement.style.setProperty('--a', t[2]);
+  document.documentElement.style.setProperty('--b', t[3]);
+  $('nav').replaceChildren();
+  TAB.forEach(x => {
+    const b = el('button', x[1], $('nav'));
+    b.setAttribute('aria-selected', x[0] === aktif);
+    b.onclick = () => { aktif = x[0]; tampil(); };
+  });
+  const box = $('isi'); box.replaceChildren();
+  if (!data) return;
+  const d = data[aktif];
+  if (d.error) return el('p', d.error, box);
+  const q = $('cari').value.toLowerCase();
+  const {header, grup} = susun(d);
+  const cocok = t => t.toLowerCase().includes(q);
+  const hasil = grup.map(g => ({judul: g.judul, rows: cocok(g.judul) && q ? g.rows : g.rows.filter(r => cocok(r.join(' ')))}))
+    .filter(g => g.rows.length || (!q && g.judul));
+  if (!hasil.length) return el('p', q ? 'Tidak ada promo yang cocok.' : 'Belum ada promo di tab ini.', box);
+  const tabel = el('table', '', box);
+  const grup2 = el('colgroup', '', tabel);
+  if (header.length === 6) [16, 11, 15, 20, 26, 12].forEach(w => el('col', '', grup2).style.width = w + '%');
+  const kepala = el('tr', '', el('thead', '', tabel));
+  header.forEach(t => el('th', t, kepala));
+  const badan = el('tbody', '', tabel);
+  hasil.forEach(g => {
+    if (g.judul) {
+      const tr = el('tr', '', badan); tr.className = 'sek';
+      const td = el('td', g.judul, tr); td.className = 'penanda'; td.colSpan = header.length;
+    }
+    g.rows.forEach(r => {
+      const tr = el('tr', '', badan);
+      r.forEach((v, i) => {
+        const td = el('td', '', tr);
+        td.dataset.l = header[i];
+        isiSel(td, v, i, header[i]);
+        if (header[i].trim().toUpperCase() === 'PERIODE') {
+          const [teks, jenis] = cekStatus(v, r.join(' '));
+          el('span', teks, td).className = 'status ' + jenis;
+          if (jenis === 'mati') tr.classList.add('usang');
+        }
+      });
+    });
+  });
+}
+
+async function muat() {
+  if (!API_URL.startsWith('https://')) { $('status').textContent = 'URL Apps Script belum diisi di index.html'; return; }
+  try {
+    const res = await fetch(API_URL + '?t=' + Date.now() + '&kode=' + encodeURIComponent(kode), {cache: 'no-store'});
+    const j = await res.json();
+    if (j.error === 'KODE') {
+      data = null; tampil();
+      $('status').textContent = 'Kode akses diperlukan. Tekan Sync & Refresh untuk mengisi.';
+      return false;
+    }
+    data = j.data; tampil();
+    try { localStorage.setItem('kode', kode); } catch (e) {}
+    $('status').textContent = 'Terakhir diperbarui ' + new Date().toLocaleString('id-ID');
+  } catch (e) {
+    $('status').textContent = 'Gagal memuat. Cek internet dan pengaturan deploy, lalu tekan Sync & Refresh.';
+  }
+}
+
+$('cari').oninput = tampil;
+$('segar').onclick = async () => {
+  const b = $('segar');
+  b.disabled = true; b.textContent = 'Menyinkronkan…';
+  const ok = await muat();
+  b.disabled = false; b.textContent = '⟳ Sync & Refresh';
+  if (ok === false) {
+    const k = prompt('Masukkan kode akses');
+    if (k) { kode = k.trim(); b.click(); }
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+new ResizeObserver(() => document.documentElement.style.setProperty('--atas', $('atas').offsetHeight + 'px')).observe($('atas'));
+tampil();
+muat().then(ok => { if (ok === false) $('segar').click(); });
+setInterval(muat, 60000);
+</script>
+</body>
+</html>
